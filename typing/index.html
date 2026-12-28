@@ -59,6 +59,8 @@ button{cursor:pointer;touch-action:manipulation}
 #menu{position:absolute;inset:0;overflow:auto;display:grid;place-items:center;padding:14px}
 .panel{background:var(--cream);border:4px solid var(--ink);border-radius:0;box-shadow:0 8px 0 #0004;padding:clamp(14px,2.4vw,26px);width:min(760px,100%)}
 #home{background:none;border:0;box-shadow:none;width:min(1100px,100%);align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:4px}
+#all{appearance:none;width:30px;height:30px;margin:0 0 0 auto;border:3px solid var(--ink);background:#a8a59e;box-shadow:inset 3px 3px 0 #dedbd3,inset -3px -3px 0 #6f6c66;cursor:pointer}
+#all:checked{background:#79c043;box-shadow:inset 0 0 0 5px #dedbd3}
 #site{position:absolute;top:16px;right:18px;background:#1c2b2ee0;color:#fff;border:3px solid var(--ink);padding:8px 14px;font:700 19px/1.1 "Pixelify Sans",Rubik,monospace;text-decoration:none}
 #site:hover{background:var(--sun);color:var(--ink)}
 @media(max-width:820px){#home h1{margin-top:50px}}
@@ -155,11 +157,11 @@ function hero(c,x,y,p,h,run,t,air){const H=HEROES[h],q=p*.74,sw=air?.5:run?Math.
 
 /* ---------- Save ---------- */
 const fresh=n=>({name:n,sparks:0,keys:0,open:0,bolts:{},best:{},hit:{},miss:{},core:0,shield:0,hero:0,own:[0]});
-let S={cur:0,snd:true,mus:true,pl:[fresh('Jackson')]};
+let S={cur:0,all:false,snd:true,mus:true,pl:[fresh('Jackson')]};
 const load=d=>{if(d&&Array.isArray(d.pl)&&d.pl.length){d.pl=d.pl.map(p=>({...fresh('Player'),...p,name:p.name==='Player 1'?'Jackson':p.name||'Player'}));S={...S,...d};S.cur=clamp(S.cur|0,0,S.pl.length-1)}};
 try{load(JSON.parse(localStorage.getItem('keyquest1')))}catch{}
 const save=()=>{try{localStorage.setItem('keyquest1',JSON.stringify(S))}catch{}};
-const P=()=>S.pl[S.cur],rank=k=>RANKS.reduce((a,r,i)=>k>=r[0]?i:a,0);
+const P=()=>S.pl[S.cur],openTo=()=>S.all?STAGES.length-1:P().open,rank=k=>RANKS.reduce((a,r,i)=>k>=r[0]?i:a,0);
 const weak=()=>{const p=P();return Object.keys(p.miss).filter(k=>FM[k]!==undefined&&k!==' '&&p.miss[k]/((p.hit[k]||0)+p.miss[k])>.12).sort((a,b)=>p.miss[b]-p.miss[a]).slice(0,5)};
 
 /* ---------- Sound ---------- */
@@ -269,8 +271,8 @@ const act=(a,t,x='',dis='')=>`<button class="btn ${x}" type="button" data-a="${a
 const boltSvg=(on)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h6l-2 9 11-14h-7z" fill="${on?'#ffc83d':'#a8a59e'}" stroke="#23211f" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 function home(){g=null;view='home';$('hud').hidden=true;guide(null);const p=P(),r=rank(p.keys),nx=RANKS[r+1],st=STAGES[p.open];
  menu(`<div class="panel" id="home"><a id="site" href="https://dadnjax.com/">&#9664; dadnjax.com</a><div><h1>Jackson's Typing Tutor</h1><p>${esc(p.name)}: ${RANKS[r][1]}, ${p.keys} keystrokes${nx?` (${nx[0]-p.keys} to ${nx[1]})`:''}, ${p.sparks} sparks</p></div>
- <div class="row">${act('play','Play: '+esc(st.n),'go')}${act('map','Choose a stage')}${act('test','Speed test')}${act('drill','Weak-key drill')}${act('shop','Heroes and upgrades')}${act('who','Players')}${act('snd','Sound: '+(S.snd?'on':'off'))}${act('mus','Music: '+(S.mus?'on':'off'))}</div></div>`)}
-function map(){const p=P();view='map';menu(`<div class="panel"><h2>Choose a stage</h2>${[W1,W2,W3].map((n,w)=>`<div class="world"><b>${n}: ${['letters','words','sentences'][w]}</b><div class="stages">${STAGES.map((s,i)=>s.w===w+1?`<button class="stage ${p.bolts[i]?'done':i===p.open?'next':''}" type="button" data-a="s${i}" ${i>p.open?'disabled':''}>${esc(s.n)}<small>${i>p.open?'Locked':p.bolts[i]?`${p.bolts[i]} of 3 bolts, best ${p.best[i]}`:'Goal '+s.goal+' WPM'}</small></button>`:'').join('')}</div></div>`).join('')}<div class="row" style="margin-top:16px">${act('home','Back')}</div></div>`)}
+ <div class="row">${act('play','Play: '+esc(st.n),'go')}${act('map','Choose a stage')}${act('test','Speed test')}${act('drill','Weak-key drill')}${act('shop','Heroes and upgrades')}${act('who','Players')}${act('snd','Sound: '+(S.snd?'on':'off'))}${act('mus','Music: '+(S.mus?'on':'off'))}<input type="checkbox" id="all" aria-label="Unlock all stages" ${S.all?'checked':''}></div></div>`)}
+function map(){const p=P();view='map';menu(`<div class="panel"><h2>Choose a stage</h2>${[W1,W2,W3].map((n,w)=>`<div class="world"><b>${n}: ${['letters','words','sentences'][w]}</b><div class="stages">${STAGES.map((s,i)=>s.w===w+1?`<button class="stage ${i>openTo()?'':p.bolts[i]?'done':i===p.open?'next':''}" type="button" data-a="s${i}" ${i>openTo()?'disabled':''}>${esc(s.n)}<small>${i>openTo()?'Locked':p.bolts[i]?`${p.bolts[i]} of 3 bolts, best ${p.best[i]}`:'Goal '+s.goal+' WPM'}</small></button>`:'').join('')}</div></div>`).join('')}<div class="row" style="margin-top:16px">${act('home','Back')}</div></div>`)}
 const coreCost=()=>Math.round(80*1.8**P().core),shCost=()=>250*(P().shield+1);
 function shop(){const p=P();view='shop';menu(`<div class="panel"><h2>Heroes and upgrades</h2><p class="msg">You have ${p.sparks} sparks. Every correct key earns more.</p><div class="shop">${HEROES.map((h,i)=>`<div class="item"><canvas width="72" height="64" data-h="${i}"></canvas><b>${h.n}</b>${p.hero===i?act('h'+i,'Selected','','disabled'):p.own.includes(i)?act('h'+i,'Use'):act('h'+i,h.cost+' sparks','',p.sparks<h.cost?'disabled':'')}</div>`).join('')}
  <div class="item"><b>Spark core, level ${p.core}</b><p>Earn ${1+p.core} per key now, ${2+p.core} after the upgrade.</p>${p.core>=8?act('core','Maxed out','','disabled'):act('core',coreCost()+' sparks','go',p.sparks<coreCost()?'disabled':'')}</div>
@@ -278,11 +280,11 @@ function shop(){const p=P();view='shop';menu(`<div class="panel"><h2>Heroes and 
  document.querySelectorAll('[data-h]').forEach(e=>hero(e.getContext('2d'),4,63,3,+e.dataset.h,0,0))}
 function who(){view='who';menu(`<div class="panel"><h2>Players</h2><p class="msg">Each player has their own stages, sparks and problem keys. Progress is kept in this browser.</p><div class="row">${S.pl.map((p,i)=>act('p'+i,esc(p.name),i===S.cur?'go':'')).join('')}</div><form class="row" id="add" style="margin-top:16px"><label for="nameIn">New player</label><input id="nameIn" maxlength="14" autocomplete="off"><button class="btn">Add</button></form><div class="row" style="margin-top:16px">${act('home','Back')}</div></div>`)}
 let nextAct='play';
-function report(){const p=P(),s=secs(),n=g.idx,w=Math.round(n>1?(n-1)/5/(Math.max(1,s)/60):0),a=n/(n+g.err||1),i=g.i;let b=0,msg='',won=false;view='report';$('hud').hidden=true;
+function report(){const p=P(),s=secs(),n=g.idx,w=Math.round(n>1?(n-1)/5/(Math.max(1,s)/60):0),a=n/(n+g.err||1),i=g.i;let b=0,msg='',won=false,newly=false;view='report';$('hud').hidden=true;
  if(g.kind==='test'){const to=w>=25&&a>.85?10:w>=12&&a>.8?6:0;p.open=Math.max(p.open,to);msg=to?`You can start in ${to===10?W3:W2}. Every stage before it is open too.`:`Start with ${W1} and build up from the home row.`;nextAct='play'}
  else if(g.kind==='drill'){msg='Drills have no goal. They bring your missed keys back more often.';nextAct='drill'}
- else{const goal=g.st.goal;if(!g.dead&&a>=.8&&w>=goal)b=a>=.97&&w>=goal*1.6?3:a>=.92&&w>=goal*1.25?2:1;won=b>0;if(won){g.earn+=b*25;p.sparks+=b*25;p.bolts[i]=Math.max(p.bolts[i]||0,b);p.best[i]=Math.max(p.best[i]||0,w);if(p.open===i&&i<STAGES.length-1)p.open++}
-  msg=g.dead?'You ran out of shields. Slow, steady typing beats fast mistakes.':won?(i===STAGES.length-1?'You restored the great keyboard. The block world is saved!':'Next stage unlocked: '+STAGES[i+1].n+'.'):a<.8?'Aim for 80% accuracy to pass. Slow down a little.':`You need ${goal} WPM to pass. You are ${goal-w} away.`;nextAct=won&&i<STAGES.length-1?'s'+(i+1):'s'+i}
+ else{const goal=g.st.goal;if(!g.dead&&a>=.8&&w>=goal)b=a>=.97&&w>=goal*1.6?3:a>=.92&&w>=goal*1.25?2:1;won=b>0;if(won){g.earn+=b*25;p.sparks+=b*25;p.bolts[i]=Math.max(p.bolts[i]||0,b);p.best[i]=Math.max(p.best[i]||0,w);if(p.open===i&&i<STAGES.length-1){p.open++;newly=true}}
+  msg=g.dead?'You ran out of shields. Slow, steady typing beats fast mistakes.':won?(i===STAGES.length-1?'You restored the great keyboard. The block world is saved!':(newly?'Next stage unlocked: ':'Next up: ')+STAGES[i+1].n+'.'):a<.8?'Aim for 80% accuracy to pass. Slow down a little.':`You need ${goal} WPM to pass. You are ${goal-w} away.`;nextAct=won&&i<STAGES.length-1?'s'+(i+1):'s'+i}
  save();for(let k=0;k<b;k++)setTimeout(()=>FX.bolt(k),250+k*260);const wk=Object.entries(g.missed).sort((x,y)=>y[1]-x[1]).slice(0,4);
  menu(`<div class="panel"><h2>Report card: ${esc(g.st.n)}</h2>${g.kind?'':`<div class="bolts" aria-label="${b} of 3 bolts">${[1,2,3].map(k=>boltSvg(k<=b)).join('')}</div>`}<p class="msg">${esc(msg)}</p>
  <div class="nums"><div><b>${w}</b>words per minute${g.st.goal?', goal '+g.st.goal:''}</div><div><b>${Math.round(a*100)}%</b>accuracy, ${g.err} errors</div><div><b>${n}</b>keys in ${Math.round(s)} seconds</div><div><b>+${g.earn}</b>sparks, best run ${g.top}</div></div>
@@ -292,9 +294,10 @@ function go(a){const p=P();if(a==='home')home();else if(a==='play')start(p.open)
  else if(a==='core'){const k=coreCost();if(p.sparks>=k&&p.core<8){p.sparks-=k;p.core++;jingle([440,660]);save()}shop()}
  else if(a==='shield'){const k=shCost();if(p.sparks>=k&&p.shield<3){p.sparks-=k;p.shield++;jingle([440,660]);save()}shop()}
  else if(/^h\d$/.test(a)){const i=+a[1];if(!p.own.includes(i)&&p.sparks>=HEROES[i].cost){p.sparks-=HEROES[i].cost;p.own.push(i);jingle([440,554,660])}if(p.own.includes(i))p.hero=i;save();shop()}
- else if(/^s\d+$/.test(a)){const i=+a.slice(1);if(i<=p.open)start(i)}
+ else if(/^s\d+$/.test(a)){const i=+a.slice(1);if(i<=openTo())start(i)}
  else if(/^p\d+$/.test(a)){S.cur=+a.slice(1);save();home()}}
 $('menu').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){FX.click();go(b.dataset.a)}});
+$('menu').addEventListener('change',e=>{if(e.target.id==='all'){S.all=e.target.checked;FX.click();save();e.target.blur()}});
 $('menu').addEventListener('submit',e=>{e.preventDefault();const n=$('nameIn').value.trim();if(n){S.pl.push(fresh(n));S.cur=S.pl.length-1;save();home()}});
 const musLabel=()=>$('musBtn').textContent='Music: '+(S.mus?'on':'off');$('musBtn').addEventListener('click',e=>{S.mus=!S.mus;save();musLabel();e.currentTarget.blur()});
 $('quit').addEventListener('click',()=>{save();home()});
