@@ -189,3 +189,27 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 5vw;color
 .shout-go{margin-top:6px;color:var(--c);font-weight:700;font-size:.9rem}
 .shout-foot a{color:var(--c);text-decoration:underline}
 .nav nav a[aria-current="page"]{color:var(--g)}
+
+
+/* Learning section and page */
+.learning-block{padding-top:0}
+.learn-list{padding-top:20px;padding-bottom:20px;display:grid;gap:22px}
+.learn{display:grid;grid-template-columns:1.25fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;transition:.22s}
+.learn:hover{border-color:var(--c);box-shadow:0 14px 40px rgba(0,229,255,.18)}
+.learn-shot{display:block;background:#5aa2ea;min-height:100%}
+.learn-shot img{width:100%;height:100%;object-fit:cover}
+.learn-body{padding:26px 28px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.learn h3{font-family:var(--display);font-size:1.5rem;text-transform:uppercase;line-height:1.15;margin-top:14px}
+.learn p{color:var(--muted);margin-top:8px}
+.learn ul{margin:12px 0 0 18px;color:var(--text);font-size:.95rem}
+.learn li::marker{color:var(--g)}
+.badge.ln{background:var(--y);color:#1a1400}
+@media (max-width:900px){.learn{grid-template-columns:1fr}}
+
+/* six menu links need their own row below about 960px */
+@media (max-width:960px){
+  html{scroll-padding-top:122px}
+  .nav{flex-wrap:wrap;gap:8px}
+  .nav nav{order:3;width:100%;margin:0;overflow-x:auto}
+  .nav-cta{margin-left:auto}
+}
