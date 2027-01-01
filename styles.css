@@ -193,6 +193,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 5vw;color
 
 /* Learning section and page */
 .learning-block{padding-top:0}
+.learn + .learn{margin-top:22px}.learn-list .learn + .learn{margin-top:0}
 .learn-list{padding-top:20px;padding-bottom:20px;display:grid;gap:22px}
 .learn{display:grid;grid-template-columns:1.25fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;transition:.22s}
 .learn:hover{border-color:var(--c);box-shadow:0 14px 40px rgba(0,229,255,.18)}
